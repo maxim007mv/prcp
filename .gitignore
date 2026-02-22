@@ -1,0 +1,33 @@
+# Ignore build outputs
+/LibraryManager/bin/
+/LibraryManager/obj/
+
+# Visual Studio / VS Code
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# JetBrains Rider
+.idea/
+*.iml
+
+# NuGet packages and artifacts
+packages/
+*.nupkg
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local database files
+LibraryManager/library.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Ignore binaries and generated files
+*.dll
+*.exe
+*.pdb
