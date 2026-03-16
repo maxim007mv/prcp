@@ -1,0 +1,203 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NetworkAnalyzer.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="750"
+        x:Class="NetworkAnalyzer.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Network Analyzer Pro"
+        Width="1100" Height="750"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E"
+        Foreground="#E0E0E0">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <!-- Стили для карточек (Border) -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#252526"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Margin" Value="4"/>
+        </Style>
+        
+        <!-- Стили для заголовков разделов -->
+        <Style Selector="TextBlock.h1">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#007ACC"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#AAAAAA"/>
+            <Setter Property="Width" Value="140"/>
+        </Style>
+
+        <!-- Стили для кнопок -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="RenderTransform" Value="scale(1.02)"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="300,*" Margin="8">
+        
+        <!-- ЛЕВАЯ ПАНЕЛЬ: Интерфейсы -->
+        <Border Grid.Column="0" Classes="card">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Сетевые адаптеры" Classes="h1"/>
+                
+                <Button DockPanel.Dock="Top" 
+                        Command="{Binding RefreshInterfacesCommand}"
+                        HorizontalAlignment="Stretch"
+                        Background="#333333"
+                        Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <TextBlock Text="⟳" FontSize="16"/>
+                        <TextBlock Text="Обновить список"/>
+                    </StackPanel>
+                </Button>
+
+                <ListBox ItemsSource="{Binding Interfaces}"
+                         SelectedItem="{Binding SelectedInterface}"
+                         Background="Transparent"
+                         BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="8" CornerRadius="4">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"/>
+                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#888888" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ПРАВАЯ ЧАСТЬ -->
+        <ScrollViewer Grid.Column="1">
+            <StackPanel Spacing="8" Margin="4">
+                
+                <!-- Блок 1: Детали интерфейса -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <TextBlock Text="Информация об интерфейсе" Classes="h1"/>
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" Margin="0,4">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="IP-адрес:" Classes="label"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedInterface.IpAddress}" FontFamily="Consolas, monospace"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Маска подсети:" Classes="label"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedInterface.SubnetMask}" FontFamily="Consolas, monospace"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="MAC-адрес:" Classes="label"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedInterface.MacAddress}" FontFamily="Consolas, monospace"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Состояние:" Classes="label"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedInterface.Status}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Скорость:" Classes="label"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedInterface.Speed}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Тип адаптера:" Classes="label"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedInterface.InterfaceType}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Блок 2: Инструменты анализа -->
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Инструменты анализа" Classes="h1"/>
+                        
+                        <!-- Ввод URL -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                            <TextBox Grid.Column="0" 
+                                     Text="{Binding UrlInput}" 
+                                     Watermark="Введите URL (например, google.com или https://site.ru)"
+                                     FontSize="14"
+                                     Height="40"
+                                     VerticalContentAlignment="Center"
+                                     CornerRadius="4,0,0,4"/>
+                            <Button Grid.Column="1" 
+                                    Content="Разбор URL" 
+                                    Command="{Binding ParseUrlCommand}"
+                                    Width="120" Height="40"
+                                    Background="#007ACC" Foreground="White"
+                                    CornerRadius="0,4,4,0"/>
+                        </Grid>
+
+                        <!-- Кнопки действий -->
+                        <UniformGrid Columns="4" Margin="0,0,0,4">
+                            <Button Content="⚡ Ping" Command="{Binding PingCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,4,0" Background="#3E3E42" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                            <Button Content="🌐 DNS" Command="{Binding DnsLookupCommand}" IsEnabled="{Binding !IsBusy}" Margin="0,0,4,0" Background="#3E3E42" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                            <Button Content="📍 Тип IP" Command="{Binding ClassifyIpCommand}" Margin="0,0,4,0" Background="#3E3E42" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                            <Button Content="📊 Системная инфо" Command="{Binding ShowSystemDetailsCommand}" Background="#157F3C" Foreground="White" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                        </UniformGrid>
+
+                        <!-- Результаты (динамические блоки) -->
+                        <StackPanel Spacing="8">
+                            <Border Background="#1C1C1C" CornerRadius="4" Padding="12" 
+                                    IsVisible="{Binding UrlParseResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <StackPanel>
+                                    <TextBlock Text="Результат парсинга:" Foreground="#007ACC" FontSize="12" FontWeight="Bold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{Binding UrlParseResult}" FontFamily="Consolas, monospace" FontSize="13"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#33007ACC" BorderBrush="#007ACC" BorderThickness="0,0,0,2" CornerRadius="4" Padding="12"
+                                    IsVisible="{Binding NetworkResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding NetworkResult}" FontFamily="Consolas, monospace" FontSize="13"/>
+                            </Border>
+
+                            <Border Background="#157F3C44" BorderBrush="#157F3C" BorderThickness="0,0,0,2" CornerRadius="4" Padding="12"
+                                    IsVisible="{Binding SystemInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding SystemInfo}" FontFamily="Consolas, monospace" FontSize="13"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Блок 3: История -->
+                <Border Classes="card" Height="250">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                            <TextBlock Grid.Column="0" Text="Журнал активности" Classes="h1" Margin="0"/>
+                            <Button Grid.Column="1" Content="Очистить лог" Command="{Binding ClearHistoryCommand}" FontSize="11" Background="#443333"/>
+                        </Grid>
+                        
+                        <ListBox ItemsSource="{Binding History}" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#333333" BorderThickness="0,0,0,1" Padding="4">
+                                        <TextBlock Text="{Binding Display}" FontSize="12" FontFamily="Consolas, monospace" Foreground="#CCCCCC"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+
+</Window>
